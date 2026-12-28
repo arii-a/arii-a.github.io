@@ -28,27 +28,18 @@ function estallido(x, y, n = 9) {
 }
 
 /* ---------- parches ---------- */
-// [tela, proyecto, etiqueta, seOcultaEnCelular]
-const PARCHES = [
-  ["flores", , , 1], ["encaje", "b2b", "B2B"], ["cruz", , , 1], ["lunares"], ["puntitos", "poster", "Ultrasound on GPU"], ["tejido"],
-  ["nido"], ["cruz", "placas", "UPB plates"], ["flores"],
-  ["estrellas", "distribuidos", "Distributed systems"], ["tejido"], ["encaje", , , 1],
-  ["tejido", , , 1], ["puntitos"], ["lunares", "pasta", "PastaScript"], ["cruz", , , 1], ["estrellas"], ["liso", , , 1],
-];
-const NOMBRES = { flores: "little flowers", encaje: "lace", cruz: "checks", lunares: "polka dots", puntitos: "dotted bunny", tejido: "pink weave", nido: "the bunny's home", estrellas: "stars", liso: "plain cloth" };
-
-const colcha = $("#colcha");
-const parches = PARCHES.map(([tela, proyecto, etiqueta, oculto]) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = `parche${oculto ? " solo-grande" : ""}${proyecto ? " con-proyecto" : ""}`;
-  b.dataset.nombre = tela;
-  b.innerHTML = `<span class="tela" style="background-image:var(--tela-${tela})"></span>${etiqueta ? `<span class="etiqueta">${etiqueta}</span>` : ""}`;
-  if (proyecto) b.dataset.proyecto = proyecto;
-  else { b.tabIndex = -1; b.setAttribute("aria-label", `Patch: ${NOMBRES[tela]}`); }
-  colcha.append(b);
-  return b;
+// Adorno de la portada: el conejo salta al que toques. Los que llevan * no salen en celular.
+const PARCHES = ["flores*", "encaje", "cruz*", "lunares", "puntitos", "tejido", "nido", "cruz", "flores", "estrellas", "tejido", "encaje*", "tejido*", "puntitos", "lunares", "cruz*", "estrellas", "liso*"];
+const colcha = $("#colcha"), lado = $("#lado");
+const parches = PARCHES.map((clave) => {
+  const tela = clave.replace("*", ""), p = document.createElement("div");
+  p.className = `parche${clave.endsWith("*") ? " solo-grande" : ""}`;
+  p.setAttribute("aria-hidden", "true");
+  p.innerHTML = `<span class="tela" style="background-image:var(--tela-${tela})"></span>`;
+  colcha.append(p);
+  return p;
 });
+const parcheNido = parches[PARCHES.indexOf("nido")];
 
 /* ---------- conejo ---------- */
 const bicho = document.createElement("div");
@@ -59,87 +50,85 @@ bicho.innerHTML = `<svg viewBox="-6 -8 132 96">${conejo(C.claro)}
   <circle cx="101" cy="29" r="1.900" fill="${C.marron}"/></svg>`;
 colcha.append(bicho);
 
-let casa = parches.find((p) => p.dataset.nombre === "nido");
-let pos = { x: 0, y: 0 }, saltando = false, pendiente = null, mira = 1;
+let casa = parcheNido, saltando = false, pendiente = null, mira = 1;
 
-function lugarDe(parche) {
-  const dy = parche.dataset.proyecto ? .4 : .5;
-  return { x: parche.offsetLeft + parche.offsetWidth / 2, y: parche.offsetTop + parche.offsetHeight * dy };
+// En un parche va al centro; en el menú se para sobre el borde de la opción
+function lugarDe(el) {
+  const x = el.offsetLeft + el.offsetWidth / 2;
+  return lado.contains(el) ? { x, y: el.offsetTop - bicho.offsetHeight * .33 } : { x, y: el.offsetTop + el.offsetHeight / 2 };
 }
-const poner = (p) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+const poner = (p, escala = 1, giro = 0) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) scale(${mira * escala}, ${escala}) rotate(${giro}deg)`;
 function acomodar() {
-  if (!casa.offsetWidth) casa = parches.find((p) => p.dataset.nombre === "nido");
-  pos = lugarDe(casa);
-  bicho.style.transform = `${poner(pos)} scaleX(${mira})`;
+  if (!casa.offsetWidth) casa = parcheNido;
+  bicho.style.transform = poner(lugarDe(casa));
 }
 
-async function saltarA(parche) {
-  if (saltando) return false;
-  const fin = lugarDe(parche), ini = pos;
-  if (Math.abs(fin.x - ini.x) > 4) mira = fin.x > ini.x ? 1 : -1;
-  if (parche !== casa && !quieto.matches) {
+async function saltarA(el, festejo = true) {
+  if (saltando) { pendiente = el; return; } // termina este salto y después va al último destino
+  const r = bicho.getBoundingClientRect(), antes = bicho.offsetWidth, mismo = el === casa;
+  const zona = lado.contains(el) ? lado : colcha;
+  zona.append(bicho);
+  bicho.classList.toggle("en-menu", zona === lado);
+  const z = zona.getBoundingClientRect(), fin = lugarDe(el), escala = antes / bicho.offsetWidth;
+  const ini = { x: r.left + r.width / 2 - z.left, y: Math.max(r.top + r.height / 2, -90) - z.top };
+  casa = el;
+  if (!mismo && !quieto.matches) {
     saltando = true;
-    const lejos = Math.hypot(fin.x - ini.x, fin.y - ini.y), saltos = Math.max(1, Math.min(3, Math.round(lejos / (casa.offsetWidth * 1.6)))), cuadros = [];
-    const N = saltos * 8;
+    if (Math.abs(fin.x - ini.x) > 4) mira = fin.x > ini.x ? 1 : -1;
+    const lejos = Math.hypot(fin.x - ini.x, fin.y - ini.y), saltos = zona === lado ? 1 : Math.max(1, Math.min(3, Math.round(lejos / (parcheNido.offsetWidth * 1.6))));
+    const N = saltos * 10, alto = Math.min(70, 26 + lejos * .12), cuadros = [];
     for (let i = 0; i <= N; i++) {
-      const t = i / N, f = (t * saltos) % 1, alto = i === N ? 0 : Math.sin(f * Math.PI) * 58;
-      const giro = i === N ? 0 : (f - .5) * 34 * (f ? 1 : 0);
-      cuadros.push({ transform: `${poner({ x: ini.x + (fin.x - ini.x) * t, y: ini.y + (fin.y - ini.y) * t - alto })} scaleX(${mira}) rotate(${giro}deg)` });
+      const t = i / N, f = i === N ? 0 : (t * saltos) % 1;
+      cuadros.push({ transform: poner({ x: ini.x + (fin.x - ini.x) * t, y: ini.y + (fin.y - ini.y) * t - Math.sin(f * Math.PI) * alto }, escala + (1 - escala) * t, f ? (f - .5) * 34 : 0) });
     }
-    await bicho.animate(cuadros, { duration: 300 + saltos * 210, easing: "linear" }).finished;
+    await bicho.animate(cuadros, { duration: 280 + saltos * 200, easing: "linear" }).finished;
     saltando = false;
   }
-  casa = parche;
   acomodar();
-  parche.classList.remove("pisado");
-  void parche.offsetWidth;
-  parche.classList.add("pisado");
-  const r = parche.getBoundingClientRect();
-  estallido(r.left + r.width / 2, r.top + r.height * .45);
-  return true;
+  el.classList.remove("pisado");
+  void el.offsetWidth;
+  el.classList.add("pisado");
+  if (festejo) { const b = el.getBoundingClientRect(); estallido(b.left + b.width / 2, b.top + (zona === lado ? 0 : b.height * .45)); }
+  if (pendiente) { const otro = pendiente; pendiente = null; if (otro !== el) return saltarA(otro, festejo); }
 }
 
-function irA(id) {
-  const s = document.getElementById(id);
-  s.scrollIntoView({ behavior: quieto.matches ? "auto" : "smooth" });
-  const h = $("h2, .titulo", s);
-  h.tabIndex = -1;
-  h.focus({ preventScroll: true });
-}
-
-async function visitar(p) {
-  if (saltando) { pendiente = p; return; } // termina el salto y después va al último parche tocado
-  await saltarA(p);
-  if (pendiente) { const otro = pendiente; pendiente = null; return visitar(otro); }
-  if (!p.dataset.proyecto) return;
-  await espera(420);
-  if (casa === p && !saltando) irA(p.dataset.proyecto);
-}
 colcha.addEventListener("click", (e) => {
   const p = e.target.closest(".parche");
-  if (p) visitar(p);
+  if (p) saltarA(p);
 });
 
-// Con un parche enfocado, las flechas mueven al conejo
-colcha.addEventListener("keydown", (e) => {
-  const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
-  const desde = document.activeElement.closest?.(".parche");
-  if (!dir || !desde) return;
+/* ---------- menú flotante ---------- */
+const opciones = [...lado.querySelectorAll("a")];
+let viajando = 0, lejosDeCasa = false;
+const marcar = (a) => opciones.forEach((o) => (o === a ? o.setAttribute("aria-current", "true") : o.removeAttribute("aria-current")));
+
+opciones.forEach((a) => a.addEventListener("click", async (e) => {
   e.preventDefault();
-  if (saltando) return;
-  const a = desde.getBoundingClientRect();
-  let mejor = null, menor = Infinity;
-  for (const p of parches) {
-    if (p === desde || !p.offsetWidth) continue;
-    const b = p.getBoundingClientRect();
-    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
-    const avance = dx * dir[0] + dy * dir[1], desvio = Math.abs(dx * dir[1]) + Math.abs(dy * dir[0]);
-    if (avance < 20) continue;
-    const costo = avance + desvio * 3;
-    if (costo < menor) { menor = costo; mejor = p; }
-  }
-  if (mejor) { mejor.focus({ preventScroll: true }); saltarA(mejor); }
-});
+  const viaje = ++viajando, seccion = $(a.hash), salto = saltarA(a);
+  marcar(a);
+  if (scrollY < innerHeight / 2) await salto; // desde la portada, primero se ve el salto
+  seccion.scrollIntoView({ behavior: quieto.matches ? "auto" : "smooth" });
+  history.replaceState(null, "", a.hash);
+  const h = $("h2", seccion);
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+  setTimeout(() => { if (viaje === viajando) viajando = 0; }, 1300);
+}));
+
+// Al bajar con la rueda o el dedo, el conejo acompaña a la sección visible
+const enCentro = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting || viajando) return;
+  const a = opciones.find((o) => o.hash === `#${e.target.id}`);
+  marcar(a);
+  if (casa !== a || pendiente) saltarA(a, false);
+}), { rootMargin: "-45% 0px -54% 0px" });
+opciones.forEach((a) => enCentro.observe($(a.hash)));
+
+// Y al volver arriba, regresa a su parche
+addEventListener("scroll", () => {
+  if (scrollY > innerHeight / 2) lejosDeCasa = true;
+  else if (lejosDeCasa && scrollY < 60 && !viajando) { lejosDeCasa = false; marcar(null); saltarA(parcheNido, false); }
+}, { passive: true });
 
 // Rastro de símbolos detrás del mouse, solo en la portada y el final
 let ultimo = 0;
@@ -150,18 +139,28 @@ for (const zona of [colcha, $("#contact")])
     simbolo(e.clientX, e.clientY, { dx: Math.random() * 30 - 15, dy: 30, tam: 14 + Math.random() * 8, ms: 700 });
   });
 
-new ResizeObserver(() => { if (!saltando) acomodar(); }).observe(colcha);
+const alCambiar = new ResizeObserver(() => { if (!saltando) acomodar(); });
+alCambiar.observe(colcha);
+alCambiar.observe(lado);
 $("#fecha").textContent = `${new Date().toLocaleDateString("en", { weekday: "short" })} ${new Date().getDate()}`;
 
-/* ---------- menú lateral ---------- */
-const lado = $("#lado");
-new IntersectionObserver(([e]) => lado.classList.toggle("fuera", e.isIntersecting), { threshold: .12 }).observe(colcha);
-const enCentro = new IntersectionObserver((es) => es.forEach((e) => {
-  const a = $(`a[href="#${e.target.id}"]`, lado);
-  if (e.isIntersecting) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-}), { rootMargin: "-45% 0px -54% 0px" });
-for (const id of ["about", "certifications", "experience", "portfolio"]) enCentro.observe(document.getElementById(id));
+/* ---------- certificados ---------- */
+const visor = $("#visor");
+document.querySelectorAll(".tarjeta[data-img]").forEach((b) => b.addEventListener("click", () => {
+  const titulo = $("b", b).textContent;
+  $("#visorTitulo").textContent = titulo;
+  $("#visorImg").replaceChildren(...b.dataset.img.split(" ").map((n, i) => {
+    const im = new Image();
+    im.src = `img/${n}.webp`;
+    im.alt = `${titulo} certificate awarded to Ariana Mendivil${i ? ", page 2" : ""}`;
+    return im;
+  }));
+  visor.showModal();
+}));
+$("#cerrar").addEventListener("click", () => visor.close());
+visor.addEventListener("click", (e) => { if (e.target === visor) visor.close(); });
 
+/* ---------- contacto ---------- */
 $("#copiar").addEventListener("click", async (e) => {
   const b = e.currentTarget, r = b.getBoundingClientRect();
   try { await navigator.clipboard.writeText("ariana.mendivil@gmail.com"); b.textContent = "Copied"; estallido(r.left + r.width / 2, r.top); }

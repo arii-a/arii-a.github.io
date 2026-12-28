@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Figtree:wght@400;500;700&family=Gloock&display=swap">
 <!-- Fuentes para que los símbolos se vean igual en cualquier dispositivo -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Cham&family=Noto+Sans+Balinese&family=Noto+Serif+Tibetan&family=Noto+Sans+Bengali&family=Noto+Sans+Arabic&family=Noto+Sans+Lao&family=Noto+Sans+Math&family=Noto+Sans+Symbols+2&display=swap&text=%EA%A9%9C%E1%AD%AA%E0%BC%8A%E0%A7%8E%DB%B6%E0%BB%91%E2%8B%86%CB%9A%E2%8A%B9%E2%82%8A%E2%9C%A6">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=4">
 </head>
 <body>
 <a class="saltar" href="#about">Skip to content</a>
@@ -26,19 +26,12 @@
       <h1>ariana</h1>
       <p class="intro">Ariana Mendivil Anglarill. I build backends with Java and Spring Boot, and automations at MamayaTech.</p>
     </div>
-    <nav class="menu" aria-label="Sections">
-      <span class="sim" aria-hidden="true">⋆ ۶ৎ ˚ ꩜</span>
-      <a href="#about">About me</a>
-      <a href="#certifications">Certifications</a>
-      <a href="#experience">Experience</a>
-      <a href="#portfolio">Portfolio</a>
-      <span class="sim" aria-hidden="true">₊ ༊ ⊹ ᭪</span>
-    </nav>
+    <div class="movil sim" aria-hidden="true"><span>꩜</span><span>۶ৎ</span><span>༊</span><span>᭪</span><span>⋆</span><span>໑</span><span>✦</span></div>
   </div>
   <!-- los parches los cose js/colcha.js -->
 </header>
 
-<nav class="lado fuera" id="lado" aria-label="Sections, side menu">
+<nav class="lado" id="lado" aria-label="Sections">
       <a href="#about">About me</a>
       <a href="#certifications">Certifications</a>
       <a href="#experience">Experience</a>
@@ -67,12 +60,12 @@
   <section class="banda ciruela" id="certifications" aria-labelledby="t-cert">
     <h2 id="t-cert">Certifications</h2>
     <ul class="diplomas">
-      <li data-tela="flores"><p><b>Blue Team Training Analyst</b><span>2026</span></p></li>
-      <li data-tela="cruz"><p><b>Palo Alto Networks Cybersecurity Practitioner</b><span>2026</span></p></li>
-      <li data-tela="puntitos"><p><b>SCRUM &amp; Agile Methodologies</b><span>2025</span></p></li>
-      <li data-tela="encaje"><p><b>Full-Stack Development with Spring Boot &amp; Angular</b><span>2024</span></p></li>
-      <li data-tela="estrellas"><p><b>Cambridge English: C1 Advanced (CAE)</b><span>2022</span></p></li>
-      <li data-tela="tejido"><p><b>Python Fundamentals</b><span>2022</span></p></li>
+      <li data-tela="flores"><div class="tarjeta"><b>Blue Team Training Analyst</b><span>Blue Team Labs Online</span><span>2026</span></div></li>
+      <li data-tela="cruz"><button type="button" class="tarjeta" data-img="palo-alto"><b>Palo Alto Networks Cybersecurity Practitioner</b><span>Palo Alto Networks</span><span>2026</span><span class="ver">View certificate</span></button></li>
+      <li data-tela="puntitos"><button type="button" class="tarjeta" data-img="scrum-1 scrum-2"><b>SCRUM &amp; Agile Methodologies</b><span>Universidad Privada Boliviana (UPB)</span><span>2025</span><span class="ver">View certificate</span></button></li>
+      <li data-tela="encaje"><button type="button" class="tarjeta" data-img="spring-angular"><b>Full-Stack Development with Spring Boot &amp; Angular</b><span>Blumbit</span><span>2025</span><span class="ver">View certificate</span></button></li>
+      <li data-tela="estrellas"><button type="button" class="tarjeta" data-img="cambridge-c1"><b>Cambridge English: C1 Advanced (CAE)</b><span>Cambridge English Center</span><span>2022</span><span class="ver">View certificate</span></button></li>
+      <li data-tela="tejido"><div class="tarjeta"><b>Python Fundamentals</b><span>Mentor Lab Cbba</span><span>2022</span></div></li>
     </ul>
   </section>
 
@@ -250,8 +243,13 @@
   <div class="orilla" aria-hidden="true"><span data-tela="flores"></span><span data-tela="encaje"></span><span data-tela="cruz"></span><span data-tela="lunares"></span><span data-tela="puntitos"></span><span data-tela="tejido"></span><span data-tela="estrellas"></span><span data-tela="encaje"></span></div>
 </footer>
 
-<script src="js/telas.js"></script>
-<script src="js/colcha.js"></script>
-<script src="js/demos.js"></script>
+<dialog class="visor" id="visor" aria-labelledby="visorTitulo">
+  <div class="visor-barra"><p id="visorTitulo"></p><button class="boton" id="cerrar" type="button">Close</button></div>
+  <div id="visorImg"></div>
+</dialog>
+
+<script src="js/telas.js?v=4"></script>
+<script src="js/colcha.js?v=4"></script>
+<script src="js/demos.js?v=4"></script>
 </body>
 </html>
