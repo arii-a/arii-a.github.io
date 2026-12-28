@@ -45,7 +45,9 @@ const parcheNido = parches[PARCHES.indexOf("nido")];
 const bicho = document.createElement("div");
 bicho.className = "bicho";
 bicho.setAttribute("aria-hidden", "true");
-bicho.innerHTML = `<svg viewBox="-6 -8 132 96">${conejo(C.claro)}
+// Sombra y contorno dibujados a mano: con filtros CSS el navegador los recalculaba en cada cuadro
+const contorno = conejo(C.marron, `stroke="${C.marron}" stroke-width="4"`).replace('stroke="none"', "").replace('stroke-width="8"', 'stroke-width="12"');
+bicho.innerHTML = `<svg viewBox="-6 -8 132 96"><g opacity=".3" transform="translate(0 5)">${contorno}</g>${contorno}${conejo(C.claro)}
   <g fill="${C.crema}"><path d="M84 27 73 20q-3 7 0 13Z"/><path d="M84 27 95 21q3 6 0 12Z" opacity=".001"/><path d="M84 27 90 39q-7 3-12 0Z"/><circle cx="84" cy="27" r="3.200" fill="${C.ciruela}"/></g>
   <circle cx="101" cy="29" r="1.900" fill="${C.marron}"/></svg>`;
 colcha.append(bicho);
@@ -103,11 +105,11 @@ const opciones = [...lado.querySelectorAll("a")];
 let viajando = 0, lejosDeCasa = false;
 const marcar = (a) => opciones.forEach((o) => (o === a ? o.setAttribute("aria-current", "true") : o.removeAttribute("aria-current")));
 
-opciones.forEach((a) => a.addEventListener("click", async (e) => {
+opciones.forEach((a) => a.addEventListener("click", (e) => {
   e.preventDefault();
   marcar(a); // antes del salto: la opción elegida cambia de ancho
-  const viaje = ++viajando, seccion = $(a.hash), salto = saltarA(a);
-  if (scrollY < innerHeight / 2) await salto; // desde la portada, primero se ve el salto
+  const viaje = ++viajando, seccion = $(a.hash);
+  saltarA(a);
   seccion.scrollIntoView({ behavior: quieto.matches ? "auto" : "smooth" });
   history.replaceState(null, "", a.hash);
   const h = $("h2", seccion);
