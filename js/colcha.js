@@ -52,10 +52,11 @@ colcha.append(bicho);
 
 let casa = parcheNido, saltando = false, pendiente = null, mira = 1;
 
-// En un parche va al centro; en el menú se para sobre el borde de la opción
+// En un parche va al centro; en el menú se sienta en el lugar del símbolo de esa opción
 function lugarDe(el) {
-  const x = el.offsetLeft + el.offsetWidth / 2;
-  return lado.contains(el) ? { x, y: el.offsetTop - bicho.offsetHeight * .33 } : { x, y: el.offsetTop + el.offsetHeight / 2 };
+  if (!lado.contains(el)) return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
+  const s = $(".sim", el);
+  return { x: el.offsetLeft + s.offsetLeft + s.offsetWidth / 2, y: el.offsetTop + s.offsetTop + s.offsetHeight / 2 - 5 };
 }
 const poner = (p, escala = 1, giro = 0) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) scale(${mira * escala}, ${escala}) rotate(${giro}deg)`;
 function acomodar() {
@@ -104,8 +105,8 @@ const marcar = (a) => opciones.forEach((o) => (o === a ? o.setAttribute("aria-cu
 
 opciones.forEach((a) => a.addEventListener("click", async (e) => {
   e.preventDefault();
+  marcar(a); // antes del salto: la opción elegida cambia de ancho
   const viaje = ++viajando, seccion = $(a.hash), salto = saltarA(a);
-  marcar(a);
   if (scrollY < innerHeight / 2) await salto; // desde la portada, primero se ve el salto
   seccion.scrollIntoView({ behavior: quieto.matches ? "auto" : "smooth" });
   history.replaceState(null, "", a.hash);
@@ -144,18 +145,26 @@ alCambiar.observe(colcha);
 alCambiar.observe(lado);
 $("#fecha").textContent = `${new Date().toLocaleDateString("en", { weekday: "short" })} ${new Date().getDate()}`;
 
-/* ---------- certificados ---------- */
-const visor = $("#visor");
-document.querySelectorAll(".tarjeta[data-img]").forEach((b) => b.addEventListener("click", () => {
-  const titulo = $("b", b).textContent;
+/* ---------- certificados y póster ---------- */
+const visor = $("#visor"), zoom = $("#zoom");
+function ampliar(si) {
+  visor.classList.toggle("cerca", si);
+  zoom.setAttribute("aria-pressed", si);
+  zoom.textContent = si ? "Zoom out" : "Zoom in";
+}
+zoom.addEventListener("click", () => ampliar(!visor.classList.contains("cerca")));
+document.querySelectorAll("[data-img]").forEach((b) => b.addEventListener("click", () => {
+  const titulo = b.dataset.titulo || $("b", b).textContent;
   $("#visorTitulo").textContent = titulo;
   $("#visorImg").replaceChildren(...b.dataset.img.split(" ").map((n, i) => {
     const im = new Image();
     im.src = `img/${n}.webp`;
-    im.alt = `${titulo} certificate awarded to Ariana Mendivil${i ? ", page 2" : ""}`;
+    im.alt = b.dataset.alt || `${titulo} certificate awarded to Ariana Mendivil${i ? ", page 2" : ""}`;
     return im;
   }));
+  ampliar(false);
   visor.showModal();
+  visor.scrollTop = 0;
 }));
 $("#cerrar").addEventListener("click", () => visor.close());
 visor.addEventListener("click", (e) => { if (e.target === visor) visor.close(); });

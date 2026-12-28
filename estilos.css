@@ -9,7 +9,7 @@
   --titulo: "Gloock", Georgia, serif;
   --texto: "Figtree", system-ui, sans-serif;
   --izq: max(1.25rem, calc((100vw - 1180px) / 2));
-  --der: max(11.500rem, calc((100vw - 1180px) / 2)); /* deja sitio al menú lateral */
+  --der: max(20rem, calc((100vw - 1180px) / 2)); /* deja sitio al menú lateral */
   --codigo: "DM Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
@@ -202,15 +202,24 @@ button.tarjeta:hover { background: #fff6f2; }
 .orilla { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; background: #1c110a; padding-top: 4px; }
 .orilla span { aspect-ratio: 1; background-size: cover; }
 
-/* ---------- menú flotante: cada opción es una plataforma para el conejo ---------- */
-.lado { position: fixed; right: 16px; top: 50%; transform: translateY(-42%); z-index: 10; display: grid; gap: clamp(40px, 8vh, 62px); width: 9.6rem; }
-.lado a { position: relative; background: var(--crema); color: var(--tinta); font-weight: 700; text-decoration: none; text-align: center; padding: .6em .5em; outline: 1.500px dashed var(--rosa); outline-offset: -4px; box-shadow: 0 4px 12px #0006; transition: background .2s, color .2s; }
-.lado a:hover { background: #fff6f2; }
-.lado a[aria-current] { background: var(--ciruela); color: #fbf1ee; box-shadow: 0 0 0 2px var(--crema), 0 4px 12px #0006; }
-.lado a:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+/* ---------- menú flotante: panel oscuro con borde claro, para que resalte sobre cualquier tela ---------- */
+.lado { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 10; display: grid; gap: 6px; width: 15.500rem; padding: 14px; background: var(--marron); box-shadow: 0 0 0 4px var(--crema), 0 14px 34px 4px #000a; outline: 1.500px dashed var(--rosa-claro); outline-offset: -7px; }
+.lado a { position: relative; display: grid; grid-template-columns: 4.600rem 1fr; align-items: center; min-height: 62px; background: var(--crema); color: var(--tinta); font-size: 1.1875rem; font-weight: 700; text-decoration: none; transition: background .2s, color .2s; }
+.lado .sim { font-size: 1.7rem; line-height: 1; text-align: center; color: #8a3f56; }
+.lado a:hover { background: var(--rosa-claro); }
+.lado a[aria-current] { background: var(--ciruela); color: #fbf1ee; margin-left: -34px; grid-template-columns: calc(4.600rem + 34px) 1fr; box-shadow: 0 0 0 3px var(--crema); z-index: 1; }
+.lado a[aria-current] .sim { visibility: hidden; }
+.lado a:focus-visible { outline: 3px solid var(--rosa-claro); outline-offset: -6px; }
 .lado .pisado { animation: hundir .35s cubic-bezier(.2, .8, .3, 1); }
 @keyframes hundir { 35% { transform: translateY(5px); } }
-.bicho.en-menu { width: 82px; }
+.bicho.en-menu { width: 92px; }
+
+/* ---------- póster ---------- */
+.lamina { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.lamina img { display: block; width: 100%; height: auto; }
+.lamina .boton { position: absolute; left: 50%; bottom: 1.200rem; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 4px 14px #0007; }
+.texto .demo { margin-top: 2rem; }
+#poster { align-items: start; }
 
 /* ---------- visor de certificados ---------- */
 .visor { border: 0; padding: 0; width: min(940px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); background: #f3eae3; color: var(--tinta); --foco: var(--ciruela); overflow: auto; }
@@ -218,6 +227,10 @@ button.tarjeta:hover { background: #fff6f2; }
 .visor-barra { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; background: #f3eae3; font-weight: 700; }
 #visorImg { display: grid; gap: 1rem; justify-items: center; padding: 0 1rem 1rem; }
 #visorImg img { display: block; max-width: 100%; height: auto; }
+.visor-barra p { margin: 0 auto 0 0; }
+.visor.cerca { width: min(1420px, calc(100vw - 2rem)); }
+.visor.cerca #visorImg { justify-items: start; overflow-x: auto; }
+.visor.cerca #visorImg img { max-width: none; width: clamp(1136px, 150%, 1420px); }
 
 @media (max-width: 1100px) {
   .proyecto { grid-template-columns: minmax(0, 1fr); }
@@ -225,16 +238,18 @@ button.tarjeta:hover { background: #fff6f2; }
   .sobre { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
-  :root { --der: 1.25rem; }
-  .lado { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; grid-template-columns: repeat(4, auto); gap: 0; background: var(--crema); padding: 0 0 env(safe-area-inset-bottom); box-shadow: 0 -3px 12px #0005; }
-  .lado a { font-size: .875rem; padding: .95em .2em; box-shadow: none; outline: 0; }
-  .lado a:focus-visible { outline-offset: -4px; }
-  .bicho.en-menu { width: 58px; }
-  .contacto { padding-bottom: calc(46px + env(safe-area-inset-bottom)); }
   .diplomas { grid-template-columns: repeat(2, 1fr); }
   .trabajos li { grid-template-columns: 1fr; }
 }
 @media (max-width: 1000px) {
+  :root { --der: 1.25rem; }
+  .lado { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; grid-template-columns: 1fr 1.25fr 1fr 1fr; gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 0 var(--crema), 0 -8px 24px #0009; outline: 0; }
+  .lado a { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 5px; min-height: 66px; font-size: .9375rem; letter-spacing: -.01em; }
+  .lado a[aria-current] { margin: 0; grid-template-columns: 1fr; }
+  .lado .sim { font-size: 1.45rem; }
+  .bicho.en-menu { width: 66px; }
+  .contacto { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .visor-barra { flex-wrap: wrap; }
   .colcha { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto repeat(4, minmax(118px, 1fr)); height: auto; min-height: 100svh; max-height: none; }
   .nombre { grid-area: 1 / 1 / 2 / 4; padding: 1.8rem 1.7rem; flex-direction: column; align-items: stretch; gap: 1.1rem; }
   h1 { font-size: clamp(4rem, 23vw, 9rem); }
